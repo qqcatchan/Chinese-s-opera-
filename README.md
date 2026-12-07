@@ -1,185 +1,111 @@
-# 🎭 Chinese Opera Virtual Tutor Platform
-# 中文粵曲虛擬導師平台
+# 🎭 Chinese Opera Training System | 中文戲曲訓練系統
 
-> 一個全方位互動學習平台，結合虛擬導師、藝術、唱歌、運動指導的綜合培訓系統
+A cross-platform Chinese opera training prototype combining Unity/C# samples, a browser-based pose demo, and real-time signaling experiments.
 
-## 📌 簡介 | Introduction
+一個跨平台中文戲曲訓練原型，包含 Unity／C# 示範、瀏覽器姿勢偵測，以及即時通訊實驗。
 
-**Chinese Opera Virtual Tutor Platform** 是一個創新的教育科技平台，專為中文歌劇學習者設計。平台提供：
+> **Project status / 專案狀態:** This repository contains prototypes and planning material, not yet a complete, ready-to-open Unity project. The scripts and architecture below describe current samples and proposed next steps; verify each file and scene before relying on it in production.
+>
+> 本倉庫包含原型和規劃文件，尚未整理成可直接開啟的完整 Unity 專案。下文會區分現有示範與建議架構；正式使用前請先核對程式及場景。
 
-- 🎨 **藝術指導** - 虛擬導師示範傳統戲曲藝術
-- 🎤 **聲樂訓練** - 專業唱歌教學與即時反饋
-- 🏃 **動作指導** - 精確的身體姿態和運動捕捉
-- 👥 **多人互動** - 實時協作學習與競技模式
-- 🤖 **AI 導師** - 智能化的個性化學習建議
+## What is in this repository | 專案內容
 
-## 🎯 核心功能 | Key Features
+- **Unity C# sample:** [`Ai instructor training.cs`](./Ai%20instructor%20training.cs) defines `AIImmersiveTrainer` with sample role, music, scene-object, and module controls.
+- **GitHub Pages pose demo:** [`docs/index.html`](./docs/index.html) uses MediaPipe Pose and browser camera/microphone APIs.
+- **Bilingual Instructor command page:** [`docs/instructor.html`](./docs/instructor.html) provides a configurable command form for a locally running Unity listener.
+- **Unity listener bridge sample:** [`asset/script/InstructorCoachBridge.cs`](./asset/script/InstructorCoachBridge.cs) receives local HTTP commands and connects supported commands to the existing `AIImmersiveTrainer` sample.
+- **Mobile frontend:** [`frontend/mobile-demo/`](./frontend/mobile-demo/).
+- **Signaling prototype:** [`backend/signaling/`](./backend/signaling/).
+- **Sample Unity scene files:** [`asset/scene/`](./asset/scene/).
 
-### 1. 虛擬導師系統 (Virtual Tutor System)
-- 實時動作捕捉與示範
-- AI 智能反饋
-- 個性化學習路徑
-- 多語言支持
+## Instructor command demo | Instructor 指令示範
 
-### 2. 唱歌訓練模組 (Vocal Training Module)
-- 音高偵測與修正
-- 節奏同步
-- 音質分析
-- 進度追蹤
+Open the [Instructor control page](./docs/instructor.html). The page lets you choose the listener URL, scene, module, segment IDs, target angle, interaction mode, and spoken prompt. The page sends a JSON `POST` to the listener; it does not start Unity or host a listener itself.
 
-### 3. 運動姿態系統 (Motion Pose System)
-- 全身動作捕捉
-- 實時姿態檢測
-- 動作糾正建議
-- 動作庫管理
+開啟 [Instructor 控制頁面](./docs/instructor.html)，即可設定 Listener 網址、場景、模組、動作片段 ID、目標角度、互動模式及提示文字。網頁會傳送 JSON `POST` 指令；它不會自行啟動 Unity 或建立 Listener。
 
-### 4. 藝術文化學習 (Cultural Arts Learning)
-- 中文粵曲戲曲歷史
-- 傳統藝術介紹
-- 文化背景教育
-- 互動式課程
+### Important limits | 重要限制
 
-### 5. 社群互動平台 (Community Interaction)
-- 多人實時課程
-- 進度分享
-- 排行榜系統
-- 虛擬表演舞台
+- Run the C# bridge inside the Unity project on the **same computer** as the browser. Add it to a GameObject and assign/configure its scene allow-list.
+- The current `AIImmersiveTrainer` sample can select a training module. It does **not** contain the animation-segment, target-angle, speech synthesis, or interactive-resume APIs described by the command format. The bridge exposes the complete command through an event so those features can be connected to real project components; it does not pretend those features are already implemented.
+- A GitHub Pages site is HTTPS, while the default Unity listener is local HTTP. Browsers may block HTTPS-to-HTTP requests (mixed content/private-network protections). If that happens, use a local development copy served from `localhost`, or implement a properly secured HTTPS/WebSocket relay. Do not expose an unauthenticated listener to the public network.
+- Camera/microphone access requires browser permission and a secure context (HTTPS or localhost).
 
-## 🛠️ 技術棧 | Tech Stack
+- 請在與瀏覽器**同一部電腦**的 Unity 專案中執行 C# Bridge，並把它加到 GameObject；場景允許清單亦要按實際 Build Settings 設定。
+- 目前的 `AIImmersiveTrainer` 示範只支援選擇訓練模組，**尚未**提供動作片段、目標角度、語音合成或互動續播 API。Bridge 會透過事件提供完整指令，方便接上實際元件；不會假裝尚未存在的功能已經完成。
+- GitHub Pages 使用 HTTPS，而預設 Unity Listener 使用本機 HTTP。瀏覽器可能因混合內容／私有網路安全限制而阻擋連線。若遇到問題，請使用由 `localhost` 提供的本機網頁，或另行建立有適當安全保護的 HTTPS／WebSocket 中繼服務。切勿把未驗證的 Listener 公開到網際網路。
+- 相機／麥克風需要瀏覽器權限，並須在安全來源（HTTPS 或 localhost）下使用。
 
-```
-前端 (Frontend):
-- React / Vue.js
-- Three.js (3D 虛擬形象)
-- TensorFlow.js (動作捕捉)
-- Web Audio API (音樂處理)
+## Proposed Unity architecture | 建議 Unity 架構
 
-後端 (Backend):
-- C# (.NET Core)
-- Node.js / Python
-- RESTful API / GraphQL
+The following layout is a **proposal**, not a claim that every file already exists:
 
-數據庫 (Database):
-- PostgreSQL (用戶數據)
-- MongoDB (課程內容)
+以下目錄是**建議規劃**，不代表所有檔案已經存在：
 
-實時通信 (Real-time):
-- WebSocket
-- WebRTC (視頻通話)
-
-AI/ML:
-- TensorFlow
-- OpenAI API
-- MediaPipe (姿態檢測)
+```text
+vr-opera-training/
+├── Assets/
+│   ├── Scripts/
+│   │   ├── PlatformSelector.cs       # Platform selection / 平台選擇
+│   │   ├── OperaTrainingManager.cs   # Training flow / 訓練流程
+│   │   ├── TrainingEvaluator.cs      # Scoring / 評分
+│   │   ├── ReportGenerator.cs        # JSON reports / JSON 報告
+│   │   ├── SceneController.cs        # Scene navigation / 場景切換
+│   │   ├── OperaManager.cs           # Global coordinator / 全域主控
+│   │   └── OperaData.cs              # Track data / 曲目資料
+│   ├── Scenes/                       # MainMenu, VR, Projector, Mobile, Web, stages
+│   ├── Resources/  Animations/  Audio/  Prefabs/  Images/  Reports/
+├── Data/
+│   └── operaTracks.json
+└── README.md
 ```
 
-## 📦 系統架構 | System Architecture
+| Script / 腳本 | Responsibility / 職責 |
+|---|---|
+| `PlatformSelector.cs` | Select VR, Projector, Mobile, or Web and route to a scene. / 選擇 VR、投影、手機或網頁平台並切換場景。 |
+| `OperaData.cs` | Read and query track and training-step data. / 讀取及查詢曲目和訓練步驟資料。 |
+| `OperaTrainingManager.cs` | Coordinate training steps and demonstration audio. / 協調訓練步驟及示範音訊。 |
+| `TrainingEvaluator.cs` | Collect score samples and calculate evaluation results. / 收集分數樣本並計算評估結果。 |
+| `ReportGenerator.cs` | Export evaluation history as JSON. / 將評估紀錄匯出為 JSON。 |
+| `SceneController.cs` | Encapsulate scene loading and navigation. / 封裝場景載入和導覽。 |
+| `OperaManager.cs` | Coordinate application-wide setup and services. / 協調全域初始化及服務。 |
 
-```
-┌─────────────────────────────────────────┐
-│     用戶界面 (User Interface)            │
-│  Web App / Desktop / Mobile             │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────┴──────────────────────────┐
-│     API 網關 (API Gateway)              │
-│   RESTful + WebSocket + WebRTC         │
-└──────────────┬──────────────────────────┘
-               │
-    ┌──────────┼──────────┐
-    │          │          │
-┌───▼───┐ ┌───▼────┐ ┌──▼─────┐
-│認證   │ │業務邏輯│ │實時引擎 │
-│服務   │ │服務    │ │        │
-└───┬───┘ └───┬────┘ └──┬─────┘
-    │         │        │
-┌───┴─────────┴────────┴──────┐
-│     數據存儲層                │
-│  PostgreSQL / MongoDB        │
-└──────────────────────────────┘
-```
+## Sample track data | 曲目資料範例
 
-## 🚀 快速開始 | Quick Start
-
-### 安裝要求 (Requirements)
-- Node.js 16+
-- .NET Core 6+
-- Python 3.8+
-- PostgreSQL 12+
-
-### 安裝步驟 (Installation)
-
-```bash
-# 1. 克隆項目
-git clone https://github.com/qqcatchan/Chinese-s-opera-.git
-cd Chinese-s-opera-
-
-# 2. 安裝依賴
-npm install
-pip install -r requirements.txt
-
-# 3. 設置數據庫
-npm run setup:db
-
-# 4. 啟動開發服務器
-npm run dev
+```json
+{
+  "tracks": [
+    {
+      "trackId": "track_01",
+      "title": "帝女花 · 香夭",
+      "roleType": "子喉 / 平喉",
+      "stageName": "Stage1",
+      "audioFileName": "xiang_yao_demo.wav",
+      "targetScore": 80.0,
+      "notes": "注意起拍節奏與尾音收腔"
+    }
+  ]
+}
 ```
 
-詳細步驟請查看 [GETTING_STARTED.md](./GETTING_STARTED.md)
+This is an example schema. A Unity data loader and platform-specific asset paths still need to be implemented and tested.
 
-## 📚 文檔 | Documentation
+以上只是資料格式範例；仍需實作 Unity 資料載入器，並測試各平台的資源路徑。
 
-- [架構設計](./ARCHITECTURE.md) - 系統設計詳情
-- [API 文檔](./docs/API.md) - API 端點參考
-- [功能說明](./docs/FEATURES.md) - 詳細功能介紹
-- [開發指南](./DEVELOPMENT_GUIDE.md) - 開發者手冊
-- [安裝指南](./INSTALLATION.md) - 完整安裝說明
-- [貢獻指南](./CONTRIBUTING.md) - 如何貢獻
+## Running and deployment | 執行與部署
 
-## 💡 使用示例 | Usage Examples
+1. For the browser pose demo, grant camera/microphone permissions and serve the page from HTTPS or `localhost`.
+2. Before Unity scene transitions, add the actual scene assets to **Build Settings → Scenes In Build**.
+3. For mobile/WebGL, avoid assuming arbitrary filesystem paths; test `StreamingAssets`, `Resources`, or another platform-supported delivery method.
+4. Check the repository's **Settings → Pages** and Actions status for the current publishing configuration.
 
-### 示例 1: 開始虛擬課程
-```javascript
-const tutor = new VirtualTutor('peking-opera');
-await tutor.startSession();
-tutor.demonstrateMove('hand-gesture-1');
-```
+1. 使用瀏覽器姿勢示範時，請授予相機／麥克風權限，並以 HTTPS 或 `localhost` 提供網頁。
+2. Unity 場景切換前，請把實際場景加入 **Build Settings → Scenes In Build**。
+3. 手機／WebGL 不應假設可使用任意檔案路徑；請測試 `StreamingAssets`、`Resources` 或其他平台支援方式。
+4. 請在倉庫 **Settings → Pages** 及 Actions 頁面確認目前發布設定與工作流程狀態。
 
-### 示例 2: 唱歌訓練
-```javascript
-const vocalist = new VocalTrainer();
-vocalist.loadSong('song-name');
-const feedback = await vocalist.analyzePitch();
-console.log(feedback.accuracy); // 0-100
-```
+## Historical architecture notes | 架構背景備註
 
-### 示例 3: 動作捕捉
-```javascript
-const poseDetector = new PoseDetector();
-const poses = await poseDetector.detectPose();
-const correction = poseDetector.getSuggestion(poses);
-```
+Earlier planning referred to issues #1, #2/#3, and #5 in the related `chanqueenieolivia-ui/Chinese-s-opera-` repository. Those references are historical planning context, not a guarantee that the same issues or implementation are present in this repository.
 
-## 👥 貢獻者 | Contributors
-
-歡迎所有貢獻者加入！請查看 [CONTRIBUTING.md](./CONTRIBUTING.md)
-
-## 📄 許可證 | License
-
-本項目採用 MIT 許可證 - 詳見 [LICENSE](./LICENSE) 文件
-
-## 📞 聯絡方式 | Contact
-
-- 📧 Email: [提供聯絡方式]
-- 💬 Discord: [社群頻道]
-- 🐛 Issues: [GitHub Issues](https://github.com/qqcatchan/Chinese-s-opera-/issues)
-
-## 🙏 致謝 | Acknowledgments
-
-感謝所有為中文歌劇保護和教育做出貢獻的人！
-
----
-
-⭐ 如果你喜歡這個項目，請給我們一個 Star！
-
-**讓我們一起保護和弘揚中文歌劇文化！** 🎭✨
+早期規劃曾參考相關倉庫 `chanqueenieolivia-ui/Chinese-s-opera-` 的 Issue #1、#2／#3 及 #5。這些是背景規劃資料，不代表本倉庫一定有相同 Issue 或已完成相應實作。
